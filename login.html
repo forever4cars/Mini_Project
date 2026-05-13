@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Student Stress Predictor</title>
+  <style>
+  /* ── Reset & base ── */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0b0f19;
+    padding: 24px;
+    color: #f8fafc;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    padding: 42px 36px;
+    width: 100%;
+    max-width: 430px;
+  }
+
+  /* ── Header ── */
+  .logo {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  /* Hide emoji/logo icon */
+  .logo-icon {
+    display: none;
+  }
+
+  .logo h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.4px;
+  }
+
+  .logo p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-top: 6px;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid #1f2937;
+    margin-bottom: 26px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 12px 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.25s ease;
+  }
+
+  .tab-btn.active {
+    color: #a78bfa;
+    border-bottom-color: #8b5cf6;
+  }
+
+  /* ── Form panels ── */
+  .panel {
+    display: none;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  /* ── Fields ── */
+  .field {
+    margin-bottom: 16px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 7px;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 12px 14px;
+    background: #0f172a;
+    border: 1.5px solid #1e293b;
+    border-radius: 12px;
+    font-size: 15px;
+    outline: none;
+    color: #f8fafc;
+    transition: all 0.2s ease;
+  }
+
+  .field input::placeholder {
+    color: #64748b;
+  }
+
+  .field input:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+  }
+
+  /* ── Primary button ── */
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, #7c3aed, #5b21b6);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    margin-top: 6px;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(124, 58, 237, 0.35);
+  }
+
+  /* ── Divider ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 0;
+    color: #64748b;
+    font-size: 13px;
+  }
+
+  .divider::before,
+  .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #1f2937;
+  }
+
+  /* ── Google button ── */
+  .btn-google {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    background: #0f172a;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.2s ease;
+    color: #f8fafc;
+  }
+
+  .btn-google:hover {
+    background: #172033;
+    border-color: #334155;
+  }
+
+  .btn-google svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* ── Message ── */
+  .msg {
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    display: none;
+  }
+
+  .msg.error {
+    background: rgba(239, 68, 68, 0.08);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+  }
+
+  .msg.success {
+    background: rgba(16, 185, 129, 0.08);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+  }
+
+  .msg.show {
+    display: block;
+  }
+
+  /* ── Spinner ── */
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <!-- Header -->
+  <div class="logo">
+    <span class="logo-icon"></span>
+    <h1>Student Stress Predictor</h1>
+    <p>Track and understand your stress levels</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+    <button class="tab-btn"        onclick="switchTab('register')">Register</button>
+  </div>
+
+  <!-- Sign In Panel -->
+  <div id="panel-login" class="panel active">
+    <!-- Google OAuth -->
+    <button class="btn-google" onclick="googleLogin()">
+      <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      Continue with Google
+    </button>
+
+    <div class="divider">or sign in with email</div>
+
+    <div class="field">
+      <label for="login-email">Email</label>
+      <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" />
+    </div>
+    <div class="field">
+      <label for="login-password">Password</label>
+      <input type="password" id="login-password" placeholder="Your password" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter') doLogin()" />
+    </div>
+    <button class="btn-primary" id="login-btn" onclick="doLogin()">Sign In</button>
+    <div class="msg" id="login-msg"></div>
+  </div>
+
+  <!-- Register Panel -->
+  <div id="panel-register" class="panel">
+    <!-- Google OAuth -->
+    <button class="btn-google" onclick="googleLogin()">
+      <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      Sign up with Google
+    </button>
+
+    <div class="divider">or register with email</div>
+
+    <div class="field">
+      <label for="reg-name">Name</label>
+      <input type="text" id="reg-name" placeholder="Your name" />
+    </div>
+    <div class="field">
+      <label for="reg-email">Email</label>
+      <input type="email" id="reg-email" placeholder="you@example.com" />
+    </div>
+    <div class="field">
+      <label for="reg-password">Password</label>
+      <input type="password" id="reg-password" placeholder="Create a password"
+             onkeydown="if(event.key==='Enter') doRegister()" />
+    </div>
+    <button class="btn-primary" id="reg-btn" onclick="doRegister()">Create Account</button>
+    <div class="msg" id="reg-msg"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+  /* ── Tab switcher ── */
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) =>
+      b.classList.toggle('active', (tab === 'login') === (i === 0))
+    );
+    document.getElementById('panel-login').classList.toggle('active', tab === 'login');
+    document.getElementById('panel-register').classList.toggle('active', tab === 'register');
+  }
+
+  /* ── Show message helper ── */
+  function showMsg(id, text, type) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = `msg ${type} show`;
+  }
+
+  /* ── Google login ── */
+  function googleLogin() {
+    window.location.href = API_BASE + '/google-login';
+  }
+
+  /* ── Email login ── */
+  async function doLogin() {
+    const email    = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    if (!email || !password) {
+      showMsg('login-msg', 'Please fill in all fields.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('login-btn');
+    btn.innerHTML = '<span class="spinner"></span>Signing in…';
+    btn.disabled = true;
+
+    const res  = await apiFetch('/login', { method: 'POST', body: { email, password } });
+    const data = await res.json();
+
+    btn.innerHTML = 'Sign In';
+    btn.disabled  = false;
+
+    if (res.ok) {
+      localStorage.setItem('user_email', data.email || email);
+      localStorage.setItem('user_name',  data.name  || '');
+      showMsg('login-msg', 'Welcome back! Redirecting…', 'success');
+      setTimeout(() => window.location.href = '/index.html', 800);
+    } else {
+      showMsg('login-msg', data.error || 'Login failed.', 'error');
+    }
+  }
+
+  /* ── Register ── */
+  async function doRegister() {
+    const name     = document.getElementById('reg-name').value.trim();
+    const email    = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+
+    if (!email || !password) {
+      showMsg('reg-msg', 'Email and password are required.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('reg-btn');
+    btn.innerHTML = '<span class="spinner"></span>Creating account…';
+    btn.disabled  = true;
+
+    const res  = await apiFetch('/register', { method: 'POST', body: { name, email, password } });
+    const data = await res.json();
+
+    btn.innerHTML = 'Create Account';
+    btn.disabled  = false;
+
+    if (res.ok) {
+      localStorage.setItem('user_email', email);
+      localStorage.setItem('user_name',  name);
+      showMsg('reg-msg', 'Account created! Redirecting…', 'success');
+      setTimeout(() => window.location.href = '/index.html', 800);
+    } else {
+      showMsg('reg-msg', data.error || 'Registration failed.', 'error');
+    }
+  }
+
+  /* ── Check URL params for OAuth errors ── */
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('error')) {
+    showMsg('login-msg', 'Google login failed. Try email/password instead.', 'error');
+  }
+</script>
+</body>
+</html>
